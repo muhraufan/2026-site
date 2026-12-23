@@ -1,10 +1,10 @@
 // Kaleidoskop 2026. One box of cut paper; every month it is turned and falls into the next picture.
 import * as THREE from './lib/three.module.min.js';
-import { pieces, P, cutPaper, C, rnd } from './paper.js?v=90a661066c';
-import { makeScenes } from './scenes.js?v=90a661066c';
-import * as snd from './sound.js?v=90a661066c';
-import * as card from './postcard.js?v=90a661066c';
-import * as door from './door.js?v=90a661066c';
+import { pieces, P, cutPaper, C, rnd } from './paper.js?v=f3115df3ed';
+import { makeScenes } from './scenes.js?v=f3115df3ed';
+import * as snd from './sound.js?v=f3115df3ed';
+import * as card from './postcard.js?v=f3115df3ed';
+import * as door from './door.js?v=f3115df3ed';
 
 const $ = (s) => document.querySelector(s);
 const q = new URLSearchParams(location.search);
@@ -194,11 +194,11 @@ const turnBtn = $('#turn'), ticksEl = $('#turn .ticks'), wig = [$('#turn .dial')
 function ask(on) { if (on === turnBtn.classList.contains('ready')) return; const now = getComputedStyle(wig[0]).transform; turnBtn.classList.toggle('ready', on); if (!on && !still && now !== 'none') wig.forEach((e) => e.animate([{ transform: now }, { transform: 'none' }], { duration: 220, easing: OUT })); }
 /* the way back, only for people who came in from the homepage (?from=home). The address is cleaned at once, so nothing they share carries it */
 (() => { const a = $('#home'); let on = false; try { on = sessionStorage.getItem('k26-home') === '1'; } catch {}
-  if (q.get('from') === 'home') { on = true; try { sessionStorage.setItem('k26-home', '1'); } catch {} q.delete('from'); history.replaceState({ home: 1 }, '', location.pathname + (q.size ? '?' + q : '') + location.hash); }
+  if (door.inside) on = true; else if (q.get('from') === 'home') { on = true; try { sessionStorage.setItem('k26-home', '1'); } catch {} q.delete('from'); history.replaceState({ home: 1 }, '', location.pathname + (q.size ? '?' + q : '') + location.hash); }
   if (!on) return; a.hidden = false;
   a.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); snd.rustle(0.6);
     let ref = ''; try { ref = new URL(document.referrer).hostname; } catch {} const back = history.state?.home && history.length > 1 && (/^(www\.)?muhraufan\.com$/.test(ref) || (ref === 'localhost' && location.hostname === 'localhost')); // the page before this one is the homepage, just as they left it
-    const go = () => back ? history.back() : location.assign(a.href); if (still) return go(); if (door.has()) return door.close(go);
+    const go = () => back ? history.back() : location.assign(a.href); if (door.inside) return door.leave(); if (still) return go();
     const r = a.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, d = document.createElement('div'); d.id = 'leave'; document.body.append(d);
     d.animate([{ clipPath: `circle(0 at ${x}px ${y}px)` }, { clipPath: `circle(${Math.hypot(innerWidth, innerHeight)}px at ${x}px ${y}px)` }], { duration: 420, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', fill: 'both' }).onfinish = go; });
   addEventListener('pageshow', (e) => { if (e.persisted) $('#leave')?.remove(); });
@@ -207,18 +207,20 @@ const muteUI = () => { $('#mute').setAttribute('aria-pressed', snd.muted()); $('
 
 /* ---------- glass: the fold that makes a kaleidoscope out of whatever is on the table ---------- */
 const rt = new THREE.WebGLRenderTarget(4, 4, { samples: 4, type: THREE.HalfFloatType }); rt.texture.wrapS = rt.texture.wrapT = THREE.MirroredRepeatWrapping;
-const post = new THREE.ShaderMaterial({ depthTest: false, uniforms: { t: { value: rt.texture }, k: { value: 0 }, phi: { value: 0 }, asp: { value: 1 }, base: { value: 0 }, fade: { value: 0 }, time: { value: 0 } },
+const post = new THREE.ShaderMaterial({ depthTest: false, uniforms: { t: { value: rt.texture }, k: { value: 0 }, phi: { value: 0 }, asp: { value: 1 }, base: { value: 0 }, fade: { value: 0 }, time: { value: 0 }, zoom: { value: 1 }, rot: { value: 0 } },
   vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }',
-  fragmentShader: `varying vec2 u; uniform sampler2D t; uniform float k, phi, asp, base, fade, time; const float PI = 3.14159265;
+  fragmentShader: `varying vec2 u; uniform sampler2D t; uniform float k, phi, asp, base, fade, time, zoom, rot; const float PI = 3.14159265;
   float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
   void main(){
     vec2 p = (u - .5) * vec2(asp, 1.); float sh = 1., r = length(p);
+    p *= zoom; p = vec2(cos(rot) * p.x - sin(rot) * p.y, sin(rot) * p.x + cos(rot) * p.y); // both at rest except while the glass opens (door.js)
+    float q = length(p);
     if (k > .001) {
       float a = atan(p.y, p.x) - base - phi; a = mod(a + PI, 2. * PI) - PI;
       float w = mix(PI, PI / 6., k), x = mod(a + w, 4. * w), n = floor((a + w) / (2. * w));
       float f = x < 2. * w ? x - w : 3. * w - x;            // folded back and forth between two mirrors
-      sh = 1. - .05 * min(abs(n), 3.) * k; float e = w - abs(f); sh *= 1. - .16 * k * (1. - smoothstep(0., .006 / max(r, .05), e));
-      f += base + phi * (1. - k); p = vec2(cos(f), sin(f)) * r * mix(1., .86, k);
+      sh = 1. - .05 * min(abs(n), 3.) * k; float e = w - abs(f); sh *= 1. - .16 * k * (1. - smoothstep(0., .006 / max(q, .05), e));
+      f += base + phi * (1. - k); p = vec2(cos(f), sin(f)) * q * mix(1., .86, k);
     }
     vec3 c = texture2D(t, p / vec2(asp, 1.) + .5).rgb * sh;
     c *= 1. - .16 * smoothstep(.45, 1.05, r); c += (h(u * 913. + fract(time)) - .5) * .012;
@@ -317,10 +319,11 @@ sign.set('OPEN'); shades.show([[0, 0]]); dust.visible = crayon.m.visible = googl
 gl.setRenderTarget(rt); await soon(gl.compileAsync(scene, cam)); gl.setRenderTarget(null); await soon(gl.compileAsync(qs, qc)); await breath();
 frame(1 / 60); await breath(); sign.set('CLOSED'); frame(1 / 60); await breath(); sign.set(''); shades.hide(); dust.visible = crayon.m.visible = thread.m.visible = false; googly.on = 0;
 dry(60); S.t = 0; S.said = false; S.time = S.wordAt = 0; const c0 = scenes[S.n]; c0.enter?.(S.mem); frame(0.0001); await breath();
+if (door.inside) await door.hold({ S, post, canvas, frame, dry });
 document.body.classList.add('ready');
 let last = performance.now(), slow = 0, manual = q.has('manual');
-function loop(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (!manual) { frame(dt); // step the resolution down on a phone that can't hold 60
+function loop(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (!manual && !S.hold) { frame(dt); // step the resolution down on a phone that can't hold 60
     if (dt > 0.021) slow++; else slow = Math.max(0, slow - 0.25); if (slow > 40 && DPR > 1.25) { DPR -= 0.35; slow = 0; size(); } } requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
-{ let ok = 0, was = performance.now(); const t0 = was, look = (now) => { ok = now - was < 21 ? ok + 1 : 0; was = now; if (ok >= 4 || now - t0 > 900) door.open(); else requestAnimationFrame(look); }; requestAnimationFrame(look); } // open once the film has found its pace, never on a slow frame
-window.K = { S, scenes, P, cam, step, go, frame, get DPR() { return DPR; }, run(sec, fps = 60) { for (let k = 0; k < sec * fps; k++) frame(1 / fps); } };
+if (door.inside) door.ready();
+window.K = { door, dry, post, canvas, S, scenes, P, cam, step, go, frame, get DPR() { return DPR; }, run(sec, fps = 60) { for (let k = 0; k < sec * fps; k++) frame(1 / fps); } };
