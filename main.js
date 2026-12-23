@@ -1,10 +1,10 @@
 // Kaleidoskop 2026. One box of cut paper; every month it is turned and falls into the next picture.
 import * as THREE from './lib/three.module.min.js';
-import { pieces, P, cutPaper, C, rnd } from './paper.js?v=f3115df3ed';
-import { makeScenes } from './scenes.js?v=f3115df3ed';
-import * as snd from './sound.js?v=f3115df3ed';
-import * as card from './postcard.js?v=f3115df3ed';
-import * as door from './door.js?v=f3115df3ed';
+import { pieces, P, cutPaper, C, rnd } from './paper.js?v=606c7ceb27';
+import { makeScenes } from './scenes.js?v=606c7ceb27';
+import * as snd from './sound.js?v=606c7ceb27';
+import * as card from './postcard.js?v=606c7ceb27';
+import * as door from './door.js?v=606c7ceb27';
 
 const $ = (s) => document.querySelector(s);
 const q = new URLSearchParams(location.search);
@@ -192,12 +192,13 @@ function autoplay(dt, sc) { if (!S.play || S.turn || S.turnTo || down) return; i
 // The month dial follows the turn one to one, and wiggles when a picture is ready to go on.
 const turnBtn = $('#turn'), ticksEl = $('#turn .ticks'), wig = [$('#turn .dial'), monthEl]; let dial = 0, dialWas = -1;
 function ask(on) { if (on === turnBtn.classList.contains('ready')) return; const now = getComputedStyle(wig[0]).transform; turnBtn.classList.toggle('ready', on); if (!on && !still && now !== 'none') wig.forEach((e) => e.animate([{ transform: now }, { transform: 'none' }], { duration: 220, easing: OUT })); }
-/* the way back, only for people who came in from the homepage (?from=home). The address is cleaned at once, so nothing they share carries it */
-(() => { const a = $('#home'); let on = false; try { on = sessionStorage.getItem('k26-home') === '1'; } catch {}
-  if (door.inside) on = true; else if (q.get('from') === 'home') { on = true; try { sessionStorage.setItem('k26-home', '1'); } catch {} q.delete('from'); history.replaceState({ home: 1 }, '', location.pathname + (q.size ? '?' + q : '') + location.hash); }
+/* the way back, only for people who came in from the homepage (?from=home) or the app shelf (?from=apps). The address is cleaned at once, so nothing they share carries it */
+(() => { const a = $('#home'); let on = false, from = q.get('from'); try { on = !!sessionStorage.getItem('k26-home'); if (on && !from) from = sessionStorage.getItem('k26-home'); } catch {}
+  if (door.inside) on = true; else if (/^(home|apps)$/.test(q.get('from'))) { on = true; try { sessionStorage.setItem('k26-home', from); } catch {} q.delete('from'); history.replaceState({ home: 1 }, '', location.pathname + (q.size ? '?' + q : '') + location.hash); }
   if (!on) return; a.hidden = false;
+  if (from === 'apps') { a.href = 'https://apps.muhraufan.com/'; a.setAttribute('aria-label', 'Back to apps.muhraufan.com'); $('#home span').textContent = 'Back to apps.muhraufan.com'; }
   a.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); snd.rustle(0.6);
-    let ref = ''; try { ref = new URL(document.referrer).hostname; } catch {} const back = history.state?.home && history.length > 1 && (/^(www\.)?muhraufan\.com$/.test(ref) || (ref === 'localhost' && location.hostname === 'localhost')); // the page before this one is the homepage, just as they left it
+    let ref = ''; try { ref = new URL(document.referrer).hostname; } catch {} const back = history.state?.home && history.length > 1 && (/^((www|apps)\.)?muhraufan\.com$/.test(ref) || (ref === 'localhost' && location.hostname === 'localhost')); // the page before this one is the homepage, just as they left it
     const go = () => back ? history.back() : location.assign(a.href); if (door.inside) return door.leave(); if (still) return go();
     const r = a.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, d = document.createElement('div'); d.id = 'leave'; document.body.append(d);
     d.animate([{ clipPath: `circle(0 at ${x}px ${y}px)` }, { clipPath: `circle(${Math.hypot(innerWidth, innerHeight)}px at ${x}px ${y}px)` }], { duration: 420, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', fill: 'both' }).onfinish = go; });

@@ -1,4 +1,4 @@
-// Opened from muhraufan.com, the film runs inside that page, so nothing is ever loaded over anything else and nothing can blink.
+// Opened from muhraufan.com, or from the shelf at apps.muhraufan.com (&from=apps), the film runs inside that page, so nothing is ever loaded over anything else and nothing can blink.
 // The homepage flies its glass to the middle and lays a sheet of blue with a round hole over this film. The film starts on the
 // very picture the glass is showing (one of three turns of the tube, below), lines it up in the hole, and says so; the homepage
 // takes its picture away and widens the hole while this film lets the pattern out to its real size.
@@ -6,9 +6,9 @@ const $ = (s) => document.querySelector(s), root = document.documentElement;
 export const inside = !!window.KAL_IN;
 // How far the tube is turned in each of the glass's pictures, tall and wide windows. The pictures (muhraufan/portfolio, assets/kaleidoskop) are made from these: change both together.
 export const PHI = { tall: [0.35, 1.4, 2.8], wide: [1.05, 2.45, 5.25] }, REACH = { tall: 0.32, wide: 0.42 }, RIM = 0.027;
-const HOME = location.hostname === 'localhost' ? '*' : 'https://muhraufan.com';
+const HOME = location.hostname === 'localhost' ? '*' : /[?&]from=apps\b/.test(location.search) ? 'https://apps.muhraufan.com' : 'https://muhraufan.com';
 const say = (kal, more, move) => parent.postMessage({ kal, ...more }, HOME, move);
-const known = (e) => e.source === parent && (location.hostname === 'localhost' || /^https:\/\/(www\.)?muhraufan\.com$/.test(e.origin));
+const known = (e) => e.source === parent && (location.hostname === 'localhost' || /^https:\/\/((www|apps)\.)?muhraufan\.com$/.test(e.origin));
 const twice = (f) => requestAnimationFrame(() => requestAnimationFrame(f));
 const ease = (t) => t < 0.5 ? 4 * t ** 3 : 1 - 4 * (1 - t) ** 3;
 const ui = '#overlay, #words, #ghosts, footer, #play, #mute, #home, .keep';
