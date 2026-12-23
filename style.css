@@ -151,6 +151,13 @@ body:has(#post[open]:not(.closing)) :is(#words, footer, #play, .keep, #mute, #ho
 .wide #home { right: 28px; top: 24px; bottom: auto; width: auto; height: auto; display: flex; align-items: center; gap: 8px; padding: 7px 16px 9px 12px; border-radius: 0; font-size: 20px; line-height: 1.2; rotate: 1.4deg; } .wide #home[hidden] { display: none; } .wide #home span { display: block; }
 @media (max-height: 500px) { .wide #home { right: 16px; top: 14px; font-size: 16px; padding: 5px 12px 7px 9px; } .wide #home svg { width: 18px; height: 18px; } }
 @media (hover: hover) and (pointer: fine) { #home:hover { transform: scale(1.04); } } #home:active { transform: scale(.94); }
+/* the glass that carries people in from muhraufan.com and back (door.js) */
+#door { position: fixed; z-index: 50; aspect-ratio: 1; translate: -50% -50%; pointer-events: none; }
+#door i { position: absolute; inset: 0; border-radius: 50%; will-change: transform; background: radial-gradient(closest-side, transparent calc(94.6% - .5px), var(--paper) calc(94.6% + .5px)); }
+#door b { position: absolute; inset: 2.7%; border-radius: 50%; overflow: hidden; will-change: rotate; } #door img { display: block; width: 100%; height: 100%; }
+.via #load { display: none; } .via #stage { clip-path: circle(0); } .via :is(#overlay, #words, #ghosts, footer, #play, #mute, #home) { visibility: hidden; }
+.in #load { display: none; } .in #title span { animation: lay .6s var(--out) .3s backwards; } .in #title span:nth-child(2) { animation-delay: .37s; } .in #title .yr { animation-delay: .44s; }
+.in :is(footer, #play, #mute, #home) { animation: fade .4s ease .6s backwards; }
 #leave { position: fixed; inset: 0; z-index: 50; background: #24386b; }
 @media (prefers-reduced-motion: reduce) { #home { animation-name: fade; } }
 body:has(#home:not([hidden])).wide .finder { top: 84px; } @media (max-height: 500px) { body:has(#home:not([hidden])).wide .finder { top: 58px; } } /* the camera frame makes room for the strip */

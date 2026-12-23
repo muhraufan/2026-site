@@ -18,10 +18,27 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Raufan as a cut paper figure in an orange cap, waving in front of a big paper kaleidoscope, next to the words Raufan’s Kaleidoskop 2026.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css?v=47b5ed8647">
+<link rel="stylesheet" href="style.css?v=90a661066c">
 <link rel="modulepreload" href="lib/three.module.min.js">
 </head>
 <body data-ink="light">
+<script>
+/* Came through the glass on muhraufan.com: put the same glass up before the first paint. door.js opens it. */
+window.doorMake = function (g) {
+  var el = document.createElement('div'), site = location.hostname === 'localhost' ? 'http://localhost:4353' : 'https://muhraufan.com';
+  el.id = 'door'; el.setAttribute('aria-hidden', 'true'); el.style.cssText = 'left:' + g.x + 'px;top:' + g.y + 'px;width:' + g.d + 'px';
+  el.innerHTML = '<i></i><b><img alt="" decoding="sync" fetchpriority="high" src="' + site + '/assets/kaleidoskop/k' + g.k + '.webp"></b>'; return el;
+};
+(function () {
+  var m = /^#glass=([123]),(-?[\d.]+),(\d+),(\d+),(\d+)$/.exec(location.hash), was = null;
+  try { was = JSON.parse(sessionStorage.getItem('k26-glass')); } catch (e) {}
+  if (m) { window.DOOR = { k: +m[1], a: +m[2], x: +m[3], y: +m[4], d: +m[5] }; try { sessionStorage.setItem('k26-glass', JSON.stringify(window.DOOR)); } catch (e) {} history.replaceState(history.state, '', location.pathname + location.search); }
+  else if (was) window.DOOR = was;
+  if (!m || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.documentElement.classList.add('via'); var el = window.doorMake(window.DOOR); document.body.appendChild(el);
+  el.querySelector('b').animate([{ rotate: window.DOOR.a + 'deg' }, { rotate: window.DOOR.a + 720 + 'deg' }], { duration: 16000, easing: 'cubic-bezier(0.04, 0, 1, 1)', fill: 'both' });
+})();
+</script>
 <canvas id="stage" aria-hidden="true"></canvas>
 <div id="ghosts" aria-hidden="true"></div>
 <div id="overlay"></div>
@@ -39,7 +56,7 @@
 <button id="mute" aria-pressed="false" aria-label="Turn sound off"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" fill="none"> <path d="M2 10V14C2 16 3 17 5 17H6.43C6.8 17 7.17 17.11 7.49 17.3L10.41 19.13C12.93 20.71 15 19.56 15 16.59V7.41003C15 4.43003 12.93 3.29003 10.41 4.87003L7.49 6.70003C7.17 6.89003 6.8 7.00003 6.43 7.00003H5C3 7.00003 2 8.00003 2 10Z"/> <path d="M18 8C19.78 10.37 19.78 13.63 18 16" stroke-linecap="round" stroke-linejoin="round"/> <path d="M19.83 5.5C22.72 9.35 22.72 14.65 19.83 18.5" stroke-linecap="round" stroke-linejoin="round"/> </g></svg><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"> <path d="M15 8.37003V7.41003C15 4.43003 12.93 3.29003 10.41 4.87003L7.49 6.70003C7.17 6.89003 6.8 7.00003 6.43 7.00003H5C3 7.00003 2 8.00003 2 10V14C2 16 3 17 5 17H7"/> <path d="M10.41 19.13C12.93 20.71 15 19.56 15 16.59V12.95"/> <path d="M18.81 9.41992C19.71 11.5699 19.44 14.0799 18 15.9999"/> <path d="M21.15 7.80005C22.62 11.29 22.18 15.37 19.83 18.5"/> <path d="M22 2L2 22"/> </g></svg></i></button>
 <dialog id="card"><img alt="Your kaleidoscope card"><p class="hold">Press and hold the picture to save it.</p><div><button class="share">Share</button><a download="kaleidoskop-2026.png">Save</a><form method="dialog"><button>Back</button></form></div></dialog>
 <div id="load"><b></b></div>
-<script type="module" src="main.js?v=47b5ed8647"></script>
+<script type="module" src="main.js?v=90a661066c"></script>
 <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2382f204abc042e18e01ac979fad7d75"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

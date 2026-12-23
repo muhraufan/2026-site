@@ -1,9 +1,10 @@
 // Kaleidoskop 2026. One box of cut paper; every month it is turned and falls into the next picture.
 import * as THREE from './lib/three.module.min.js';
-import { pieces, P, cutPaper, C, rnd } from './paper.js?v=47b5ed8647';
-import { makeScenes } from './scenes.js?v=47b5ed8647';
-import * as snd from './sound.js?v=47b5ed8647';
-import * as card from './postcard.js?v=47b5ed8647';
+import { pieces, P, cutPaper, C, rnd } from './paper.js?v=90a661066c';
+import { makeScenes } from './scenes.js?v=90a661066c';
+import * as snd from './sound.js?v=90a661066c';
+import * as card from './postcard.js?v=90a661066c';
+import * as door from './door.js?v=90a661066c';
 
 const $ = (s) => document.querySelector(s);
 const q = new URLSearchParams(location.search);
@@ -197,7 +198,7 @@ function ask(on) { if (on === turnBtn.classList.contains('ready')) return; const
   if (!on) return; a.hidden = false;
   a.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); snd.rustle(0.6);
     let ref = ''; try { ref = new URL(document.referrer).hostname; } catch {} const back = history.state?.home && history.length > 1 && (/^(www\.)?muhraufan\.com$/.test(ref) || (ref === 'localhost' && location.hostname === 'localhost')); // the page before this one is the homepage, just as they left it
-    const go = () => back ? history.back() : location.assign(a.href); if (still) return go();
+    const go = () => back ? history.back() : location.assign(a.href); if (still) return go(); if (door.has()) return door.close(go);
     const r = a.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, d = document.createElement('div'); d.id = 'leave'; document.body.append(d);
     d.animate([{ clipPath: `circle(0 at ${x}px ${y}px)` }, { clipPath: `circle(${Math.hypot(innerWidth, innerHeight)}px at ${x}px ${y}px)` }], { duration: 420, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', fill: 'both' }).onfinish = go; });
   addEventListener('pageshow', (e) => { if (e.persisted) $('#leave')?.remove(); });
@@ -298,7 +299,7 @@ function frame(dt) {
   autoplay(dt, sc); progress(dt); ask(!S.play && !!sc.done?.(S.mem) && !T);
   { const m = (k) => scenes[clamp(k, 0, scenes.length - 1)].m ?? 0, a = T ? S.n - (S.swapped ? S.dir : 0) : S.n, to = T ? lerp(m(a), m(a + S.dir), smooth(0.05, 0.9, T)) : m(S.n); dial = still && snap ? to : glide('dial', dial, to, 14, dt); if (Math.abs(dial - dialWas) > 0.002) { dialWas = dial; ticksEl.style.transform = `rotate(${(-dial * 30).toFixed(2)}deg)`; } }
   post.uniforms.k.value = S.k; post.uniforms.phi.value = S.phi; post.uniforms.time.value = S.time % 7; post.uniforms.fade.value = still ? Math.sin((T || S.cut || 0) * Math.PI) : 0;
-  gl.setRenderTarget(rt); gl.render(scene, cam); gl.setRenderTarget(null); gl.render(qs, qc);
+  if (S.dry) return; gl.setRenderTarget(rt); gl.render(scene, cam); gl.setRenderTarget(null); gl.render(qs, qc);
 }
 const T3q = new THREE.Quaternion(), dq = new THREE.Quaternion();
 const keep = () => { frame(0.0001); return canvas.toDataURL('image/png'); }; ctx.keep = keep; ctx.write = () => { frame(0.0001); card.open(canvas, snd); };
@@ -306,12 +307,20 @@ const keep = () => { frame(0.0001); return canvas.toDataURL('image/png'); }; ctx
 /* ---------- run ---------- */
 enter(clamp(+(q.get('s') ?? 0), 0, scenes.length - 1)); S.said = false;
 pieces.forEach((p) => { p.pos.copy(p.tp).add(V3((p.r - 0.5) * 6, p.r2 * 6, 0)); p.q.copy(p.tq); });
-// Everything goes to the graphics chip before the first picture, so no month stutters on arrival.
-[apr, arsip, oct, g, i, crayon.t, screen.t].forEach((t) => gl.initTexture(t)); sign.set('OPEN'); shades.show([[0, 0]]); dust.visible = crayon.m.visible = googly.g.visible = thread.m.visible = true; dust.instanceMatrix.needsUpdate = true; googly.on = 1; frame(1 / 60); frame(1 / 60); sign.set('CLOSED'); frame(1 / 60); sign.set(''); shades.hide(); dust.visible = crayon.m.visible = thread.m.visible = false; googly.on = 0;
-for (let k = 0; k < 60; k++) frame(1 / 60); S.t = 0; S.said = false; S.time = S.wordAt = 0; const c0 = scenes[S.n]; c0.enter?.(S.mem);
+// Everything goes to the graphics chip before the first picture, so no month stutters on arrival. A little per frame: in one go it
+// holds up the whole screen, and the glass people came in through would stop turning (door.js). Settling the paper needs no drawing at all.
+const breath = () => new Promise((r) => { const t = setTimeout(r, 60); requestAnimationFrame(() => { clearTimeout(t); r(); }); });
+const soon = (p) => Promise.race([p.catch(() => {}), new Promise((r) => setTimeout(r, 4000))]); // a graphics chip that never answers must not leave the page blank
+for (const t of [apr, arsip, oct, g, i, crayon.t, screen.t]) { gl.initTexture(t); await breath(); }
+const dry = (n) => { S.dry = true; for (let k = 0; k < n; k++) frame(1 / 60); S.dry = false; };
+sign.set('OPEN'); shades.show([[0, 0]]); dust.visible = crayon.m.visible = googly.g.visible = thread.m.visible = true; dust.instanceMatrix.needsUpdate = true; googly.on = 1; dry(1);
+gl.setRenderTarget(rt); await soon(gl.compileAsync(scene, cam)); gl.setRenderTarget(null); await soon(gl.compileAsync(qs, qc)); await breath();
+frame(1 / 60); await breath(); sign.set('CLOSED'); frame(1 / 60); await breath(); sign.set(''); shades.hide(); dust.visible = crayon.m.visible = thread.m.visible = false; googly.on = 0;
+dry(60); S.t = 0; S.said = false; S.time = S.wordAt = 0; const c0 = scenes[S.n]; c0.enter?.(S.mem); frame(0.0001); await breath();
 document.body.classList.add('ready');
 let last = performance.now(), slow = 0, manual = q.has('manual');
 function loop(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (!manual) { frame(dt); // step the resolution down on a phone that can't hold 60
     if (dt > 0.021) slow++; else slow = Math.max(0, slow - 0.25); if (slow > 40 && DPR > 1.25) { DPR -= 0.35; slow = 0; size(); } } requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
+{ let ok = 0, was = performance.now(); const t0 = was, look = (now) => { ok = now - was < 21 ? ok + 1 : 0; was = now; if (ok >= 4 || now - t0 > 900) door.open(); else requestAnimationFrame(look); }; requestAnimationFrame(look); } // open once the film has found its pace, never on a slow frame
 window.K = { S, scenes, P, cam, step, go, frame, get DPR() { return DPR; }, run(sec, fps = 60) { for (let k = 0; k < sec * fps; k++) frame(1 / fps); } };
