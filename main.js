@@ -1,9 +1,9 @@
 // Kaleidoskop 2026. One box of cut paper; every month it is turned and falls into the next picture.
 import * as THREE from './lib/three.module.min.js';
-import { pieces, P, cutPaper, C, rnd } from './paper.js?v=ef3a0d1edb';
-import { makeScenes } from './scenes.js?v=ef3a0d1edb';
-import * as snd from './sound.js?v=ef3a0d1edb';
-import * as card from './postcard.js?v=ef3a0d1edb';
+import { pieces, P, cutPaper, C, rnd } from './paper.js?v=ffb5b9150f';
+import { makeScenes } from './scenes.js?v=ffb5b9150f';
+import * as snd from './sound.js?v=ffb5b9150f';
+import * as card from './postcard.js?v=ffb5b9150f';
 
 const $ = (s) => document.querySelector(s);
 const q = new URLSearchParams(location.search);

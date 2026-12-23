@@ -45,10 +45,11 @@ footer { position: fixed; left: 0; right: 0; bottom: max(14px, env(safe-area-ins
 
 #overlay { position: fixed; inset: 0; pointer-events: none; }
 #overlay > * { transition: opacity .25s; }
-#title { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; font-weight: 400; color: var(--ink); }
-#title span { background: var(--paper); padding: .02em .22em .1em; font-size: clamp(56px, 17vw, 168px); line-height: 1; box-shadow: 0 10px 26px -10px rgb(20 10 10 / .5); transform: rotate(-2.2deg); }
-#title .who { background: #f4b42c; color: #1d1a1b; justify-self: start; z-index: 1; margin: 0 0 -.14em .5em; transform: rotate(-5deg); font-size: clamp(36px, 10.5vw, 104px); }
-#title .yr { background: #ee5b2b; color: var(--paper); margin-top: -.08em; transform: rotate(1.6deg) translateX(18%); font-size: clamp(64px, 19vw, 190px); }
+/* the title stays in the middle until the buttons need the room; then it moves up, and on very short screens it shrinks too. --c is the height the buttons take */
+#title { --c: calc(max(14px, env(safe-area-inset-bottom)) + 302px); --u: min(1vw, 9.9px, (100dvh - var(--c)) / 58); position: absolute; left: 0; right: 0; top: 0; height: min(100%, 2 * (100% - var(--c) - 29 * var(--u))); display: grid; place-content: center; justify-items: center; font-weight: 400; color: var(--ink); }
+#title span { background: var(--paper); padding: .02em .22em .1em; font-size: calc(17 * var(--u)); line-height: 1; box-shadow: 0 10px 26px -10px rgb(20 10 10 / .5); transform: rotate(-2.2deg); }
+#title .who { background: #f4b42c; color: #1d1a1b; justify-self: start; z-index: 1; margin: 0 0 -.14em .5em; transform: rotate(-5deg); font-size: calc(10.5 * var(--u)); }
+#title .yr { background: #ee5b2b; color: var(--paper); margin-top: -.08em; transform: rotate(1.6deg) translateX(18%); font-size: calc(19 * var(--u)); } .wide #title { --c: 206px; }
 .hi { position: absolute; font-style: normal; background: var(--paper); color: var(--ink); padding: 5px 13px 7px; border-radius: 14px; font-family: Londrina, "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif; font-size: 20px; white-space: nowrap; translate: -50% -100%; animation: hi 1.5s var(--out) both; }
 @keyframes hi { 0% { opacity: 0; transform: translateY(12px) scale(.8); } 18%, 78% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-8px); } }
 .finder { position: absolute; left: 4%; right: 4%; top: 25%; bottom: 25%; }
@@ -137,3 +138,9 @@ body:has(#post[open]:not(.closing)) :is(#words, footer, #play, .keep, #mute) { o
   #play { transition: transform .18s var(--out); } #hint, #hint.on, #card { transform: none; }
 }
 @keyframes fade { from { opacity: 0; } } @keyframes pass { 0%, 100% { opacity: 0; } 15%, 80% { opacity: 1; } }
+
+/* a phone held sideways: the words start at the top and get smaller, so they stay clear of the buttons */
+@media (max-height: 500px) {
+  .wide #words { top: 16px; transform: none; } .wide :is(#words, #ghosts) > p { font-size: 33px; } .wide :is(#words, #ghosts) > p.small { font-size: 18px; margin: 10px 0 -10px; }
+  .wide footer { bottom: 14px; } .wide #hint { padding: 5px 14px 7px; font-size: 17px; } .wide #play { bottom: calc(72px - var(--s) / 2); }
+}
