@@ -295,6 +295,21 @@ const may = { id: 'may', soft: 1, month: 'May and June', m: 4.25, full: 0.55, bg
     turn(m) { m.f = (m.f + 1) % FEEL.length; m.to += PI; snd.note(m.f * 2 + 1); this.bg = FEEL[m.f][0] && FEEL[m.f][1]; hint(''); const b = X.$('#pill'); if (b) b.textContent = FEEL[m.f][0]; }, leave() { this.bg = FEEL[0][1]; },
     update(dt, t, m) { if (t > (m.touch ? m.touch + 3.5 : 5) && (m.d || 0) < 10 && t > (m.nx || 0)) this.day(m); m.r = lerp(m.r, m.to, 1 - Math.exp(-dt * (m.d ? 11 : 6))); this.set(m, t); me(-2.0, 0, 0.6, { ry: 0.25, armR: -1.7 - sin(m.r) * 0.5, armL: 0.2, look: 1.0, bob: sin(t * 2.3) * 0.03 }); faces.me.mood = m.f === 1 || m.f === 3 ? -0.4 : 1.2; }, tap(h, m) { if (m.d) return false; if (!h || /half/.test(h.p.name)) { m.touch = S.t; this.turn(m); return true; } return false; } };
 
+  /* the same two apps, on Android: Day to Day's circle and Horizon's sun come apart and make a second phone */
+  const and = { id: 'android', soft: 1, month: 'December', m: 11.25, bg: '#c5dc9c', cam: { look: V3(0, 3.35, 0), dir: V3(0.05, 0.08, 1), w: 6.4, h: 8.5 }, light: { sun: 2.6, amb: 1.65, color: '#fff3dc' },
+    enter(m) { m.t0 = still ? -9 : 0; m.k = still ? 6 : 0; if (still) m.ok = 0.01; this.set(m, 0); rest(null, 6.5, 9.5); },
+    set(m, t) { const u = t - m.t0, x = 0.95, on = (a) => u > a, split = on(0.4) && !on(1.65), up = on(1.15), j = m.ok ? clamp((t - m.ok - 0.05) / 0.55) : 1, hop = sin(j * PI) * 0.75 * J, y = hop * 0.2, r = on(1.65) ? sin(t * 0.9) * 0.12 : 0, d = 0.7, cy = up || split ? 2.35 : 3.2, g = still ? 0 : 1;
+      if (split) { put('halfO', x - 1.15, 5.0, 0.2, 0.5); put('halfL', x + 1.05, 1.35, 0.5, PI + 0.6); } else { put('halfO', x - sin(r) * d, cy + cos(r) * d + y, -0.1, r); put('halfL', x + sin(r) * d, cy - cos(r) * d + y, -0.1, r + PI); }
+      if (up) put('page', x, 2.4 + y, -0.35, 0.01); else put('page', x, 0.09, -2.75, 0, 0, F);
+      if (on(1.3)) put('bar4', x, 0.52 + y, -0.2, 0.01); else put('bar4', x + 3.5, 0.1, -0.1, 0.1, 0, F);
+      if (on(2.0)) put('sun', x, 4.55 + y, -0.6); else if (on(0.4)) put('sun', x + 1.5, 6.0, -2.4); else put('sun', x + 3.4, 5.6, -3);
+      if (on(2.25)) { const w = sin(t * 3) * 0.06 * g; put('leaf', x - 0.78, 5.6 + y, -0.75, 0.5 + w); put('leaf2', x + 0.78, 5.6 + y, -0.75, -0.5 - w); } else { put('leaf', x - 0.9, 0.02, -2.9, 0.5, 0, F); put('leaf2', x + 0.9, 0.02, -2.9, -0.5, 0, F); }
+      googly.on = on(2.4) ? 0.85 : 0; googly.pos.set(P.sun.pos.x, P.sun.pos.y + 0.62, P.sun.pos.z + 0.06);
+      me(-2.0, hop, 0.6, { ry: 0.25, armL: m.ok && t - m.ok < 1.7 ? wave(t) : 0.2, armR: m.ok && t - m.ok < 1.7 ? -wave(t) : split ? -1.5 : -0.9, look: 1.0, bob: sin(t * 2.4) * 0.03 }); faces.me.mood = split ? 0.4 : 1.4; },
+    words() { say('And for the first time, I built for Android.'); if (still) this.line(); }, line() { say('And for the first time, I built for Android.', '~Horizon and Day to Day, from the same pieces.'); }, done: (m) => m.ok && S.t > m.ok + 1.4,
+    update(dt, t, m) { const u = t - m.t0; [0.4, 1.15, 1.65, 2.0, 2.25, 2.5].forEach((a, i) => { if (u > a && m.k <= i) { m.k = i + 1; [() => snd.snip(), () => snd.rustle(0.35), () => { snd.clack(0); P.page.v.z -= 1.5; }, () => snd.note(4), () => snd.note(6), () => { m.ok = t; snd.chord(); this.line(); hint('Take it apart'); }][i](); } }); this.set(m, t); },
+    tap(h, m) { if (!m.ok || S.t < m.ok + 0.6) return false; m.t0 = S.t - 0.4; m.k = 0; m.ok = 0; hint(''); return true; } };
+
   /* what a kind place does */ const ARC = [['folder', 0], ['frame', 1], ['key3', 2], ['disc2', 3], ['halfO', 4], ['halfL', 4], ['arch', 5]];
   const gd = { id: 'good', soft: 1, month: 'December', m: 11.5, bg: '#e9cfa6', cam: { look: V3(0, 3.1, 0), dir: V3(0.04, 0.1, 1), w: 7.4, ww: 9.6, h: 7.8 }, light: { sun: 2.1, amb: 1.4, color: '#ffe6c4' },
     enter(m) { m.k = 0; m.nx = 2.4; this.set(m, 0); rest(null, 7.5, 11); },
@@ -334,7 +349,7 @@ const may = { id: 'may', soft: 1, month: 'May and June', m: 4.25, full: 0.55, bg
   async function keepIt() { // the pattern on screen, as a card
     snd.shutter(); const src = new Image(); src.src = X.keep(); await src.decode(); const c = document.createElement('canvas'), w = c.width = 1080, h = c.height = 1350, x = c.getContext('2d'); x.fillStyle = '#f6ead0'; x.fillRect(0, 0, w, h); const s = Math.max(960 / src.width, 1080 / src.height); x.save(); x.beginPath(); x.rect(60, 60, 960, 1080); x.clip(); x.drawImage(src, 540 - src.width * s / 2, 600 - src.height * s / 2, src.width * s, src.height * s); x.restore(); x.fillStyle = '#262226'; x.font = '84px Londrina'; x.textBaseline = 'alphabetic'; x.fillText('Raufan’s Kaleidoskop 2026', 60, 1236); x.font = '38px Londrina'; x.fillText(`One year, ${COUNT} pieces of paper. Turned by you.`, 60, 1300); x.textAlign = 'right'; x.fillText('2026.muhraufan.com', 1020, 1300);
     const blob = await new Promise((r) => c.toBlob(r, 'image/png')), url = URL.createObjectURL(blob), file = new File([blob], 'kaleidoskop-2026.png', { type: 'image/png' }); const d = X.$('#card'); d.querySelector('img').src = url; const a = d.querySelector('a'); a.href = url; const sh = d.querySelector('.share'); sh.hidden = !(navigator.canShare && navigator.canShare({ files: [file] })); sh.onclick = () => navigator.share({ files: [file], title: 'Raufan’s Kaleidoskop 2026' }).catch(() => {}); d.classList.toggle('framed', window.top !== window); d.showModal(); }
-  const scenes = [title, hello, yrs, feb, mar, twr, crw, fal, apr, itv, asy, wai, stp, may, jun, caf, jul, glf, tel, aug, fix, pub, bck, vid, oct, hor, rob, cla, twp, dec, gd, dor, all, you];
+  const scenes = [title, hello, yrs, feb, mar, twr, crw, fal, apr, itv, asy, wai, stp, may, jun, caf, jul, glf, tel, aug, fix, pub, bck, vid, oct, hor, rob, cla, twp, dec, and, gd, dor, all, you];
   // What he loves is out of the box from May until the month each thing comes back.
   const ix = (s) => scenes.indexOf(s), back = { ball: ix(glf), camera: ix(bck), play: ix(bck) }; scenes.forEach((s, n) => { s.gone = LOVE.filter((k) => n > ix(stp) && n < back[k]); });
   return scenes;

@@ -1,10 +1,10 @@
 // Kaleidoskop 2026. One box of cut paper; every month it is turned and falls into the next picture.
 import * as THREE from './lib/three.module.min.js';
-import { pieces, P, cutPaper, C, rnd } from './paper.js?v=606c7ceb27';
-import { makeScenes } from './scenes.js?v=606c7ceb27';
-import * as snd from './sound.js?v=606c7ceb27';
-import * as card from './postcard.js?v=606c7ceb27';
-import * as door from './door.js?v=606c7ceb27';
+import { pieces, P, cutPaper, C, rnd } from './paper.js?v=8c57cef0a4';
+import { makeScenes } from './scenes.js?v=8c57cef0a4';
+import * as snd from './sound.js?v=8c57cef0a4';
+import * as card from './postcard.js?v=8c57cef0a4';
+import * as door from './door.js?v=8c57cef0a4';
 
 const $ = (s) => document.querySelector(s);
 const q = new URLSearchParams(location.search);
@@ -183,7 +183,7 @@ addEventListener('keydown', (e) => { if ($('dialog[open]')) return; snd.wake(); 
 $('#turn').addEventListener('click', () => { snd.wake(); const s = scenes[S.n]; if (s.last) { go(0); return; } step(1); });
 // Play: every picture already knows how to finish by itself, so this only waits until it has been read, then turns.
 // The ring runs on story time: how long each picture takes when nobody touches it.
-const SEC = { me: 5.8, years: 9.5, feb: 8.5, mar: 4.5, tower: 5.2, crowd: 6.2, fall: 11.4, apr: 12.9, interviews: 8.3, async: 6.2, wait: 12.0, stop: 11.4, may: 11.2, arsip: 3.4, cafe: 10.5, jul: 10.9, golf: 8.1, tell: 7.4, aug: 5.6, fix: 10.6, told: 5.9, back: 6.8, videos: 5.9, oct: 4.5, horizon: 6.3, robodust: 10.8, clacky: 5.3, twp: 5.8, dec: 9.3, good: 12.7, door: 11.4, all: 10.5 };
+const SEC = { me: 5.8, years: 9.5, feb: 8.5, mar: 4.5, tower: 5.2, crowd: 6.2, fall: 11.4, apr: 12.9, interviews: 8.3, async: 6.2, wait: 12.0, stop: 11.4, may: 11.2, arsip: 3.4, cafe: 10.5, jul: 10.9, golf: 8.1, tell: 7.4, aug: 5.6, fix: 10.6, told: 5.9, back: 6.8, videos: 5.9, oct: 4.5, horizon: 6.3, robodust: 10.8, clacky: 5.3, twp: 5.8, dec: 9.3, android: 5.3, good: 12.7, door: 11.4, all: 10.5 };
 const START = []; { let t = 0; scenes.forEach((s, n) => { START[n] = t; t += SEC[s.id] || 0; }); START.push(t); } const ringEl = $('#play .ring'); let ring = 0, drawn = -1;
 function progress(dt) { const n = S.n, full = SEC[scenes[n].id] || 0, lead = scenes[n].soft ? 0 : 1.3, u = S.turn && !S.said ? 0 : clamp((S.t + lead) / (full || 1), 0, 0.97), to = scenes[n].last ? 1 : (START[n] + full * u) / START[scenes.length]; ring = !n ? 0 : lerp(ring, to, 1 - Math.exp(-dt * 2.5)); if (Math.abs(ring - drawn) > 0.0006) { drawn = ring; ringEl.style.strokeDashoffset = 1 - ring; } }
 const playBtn = $('#play'), setPlay = (on) => { if (on) document.body.classList.add('played'); S.play = on; S.doneT = 0; playBtn.setAttribute('aria-pressed', on); playBtn.setAttribute('aria-label', on ? 'Pause' : 'Play the year by itself'); };
